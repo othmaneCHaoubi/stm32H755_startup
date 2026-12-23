@@ -5,6 +5,23 @@
 .thumb 
 
 
+@ supply power configuration 
+
+.equ SMPS ,1
+.equ LDO ,0 @ the stm32H755 nucleo board support the SMPS configuration only
+
+@Base addresses 
+
+.equ pwr_base_T, 0x5802
+.equ pwr_base_D, 0x4800
+
+@registers offsets 
+
+.equ PWR_CR3, 0x00C
+.equ PWR_CSR1, 0x004
+
+
+
 @vector table 
 
 .section .isr_vector,"a",%progbits
@@ -60,12 +77,12 @@ vector_table:
 .weak SysTick_Handler
 .thumb_set SysTick_Handler,Default_Handler
 
-.section Default_Hanlder,"ax",%progbits
- 
-
 
 
 @ Default handler 
+
+.section Default_Hanlder,"ax",%progbits
+.type Default_Handler,%function
 
 Default_Hanlder:
 
@@ -74,23 +91,18 @@ b infinite_loop
 
 
 
-@ supply power configuration 
 
-.equ SMPS ,1
-.equ LDO ,0 @ the stm32H755 nucleo board support the SMPS configuration only
+@ Reset_Handler
 
-@Base addresses 
+.section Reset_Handler,"ax",%progbits
+.type Reset_Handler , %function
 
-.equ pwr_base_T, 0x5802
-.equ pwr_base_D, 0x4800
-
-@registers offsets 
-
-.equ PWR_CR3, 0x00C
-.equ PWR_CSR1, 0x004
+Reset_Handler: 
 
 
 @ configure supply configuration 
+configure_supply:
+ 
 
 movw r0,#pwr_base_D 
 movt r0,#pwr_base_T
@@ -108,3 +120,4 @@ wait_voltage_level:
 ldr r1, [r0,#PWR_CSR1]
 tst r1,#(1<<13)
 beq wait_voltage_level
+
